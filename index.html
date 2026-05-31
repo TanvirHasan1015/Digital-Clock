@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronoMaster – Ultimate Time Dashboard</title>
+  <meta name="description" content="ChronoMaster – A stunning, feature-rich clock with alarms, stopwatch, countdown, world time, weather, and daily reminders." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;700&family=Outfit:wght@300;400;600;700&family=Space+Mono:wght@400;700&family=Raleway:wght@300;400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark-mode theme-violet">
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-brand">
+      <span class="brand-icon">⏱</span>
+      <span class="brand-name">ChronoMaster</span>
+    </div>
+    <nav class="header-nav">
+      <button id="btnClock" class="nav-btn active" onclick="showSection('clock')">🕐 Clock</button>
+      <button id="btnWorld" class="nav-btn" onclick="showSection('world')">🌍 World</button>
+      <button id="btnAlarm" class="nav-btn" onclick="showSection('alarm')">🔔 Alarms</button>
+      <button id="btnTimer" class="nav-btn" onclick="showSection('timer')">⏲ Timer</button>
+      <button id="btnStopwatch" class="nav-btn" onclick="showSection('stopwatch')">⏱ Stopwatch</button>
+      <button id="btnSchedule" class="nav-btn" onclick="showSection('schedule')">📅 Schedule</button>
+      <button id="btnWeather" class="nav-btn" onclick="showSection('weather')">🌤 Weather</button>
+    </nav>
+    <div class="header-controls">
+      <button id="themeToggle" class="icon-btn" title="Toggle Dark/Light Mode" onclick="toggleDarkMode()">🌙</button>
+      <button id="settingsToggle" class="icon-btn" title="Settings" onclick="toggleSettings()">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ===== SETTINGS PANEL ===== -->
+  <div id="settingsPanel" class="settings-panel hidden">
+    <div class="settings-inner">
+      <h3>Customization</h3>
+      <div class="settings-group">
+        <label>Color Theme</label>
+        <div class="theme-swatches">
+          <button class="swatch swatch-violet active" onclick="setTheme('violet')" title="Violet"></button>
+          <button class="swatch swatch-cyan" onclick="setTheme('cyan')" title="Cyan"></button>
+          <button class="swatch swatch-rose" onclick="setTheme('rose')" title="Rose"></button>
+          <button class="swatch swatch-amber" onclick="setTheme('amber')" title="Amber"></button>
+          <button class="swatch swatch-emerald" onclick="setTheme('emerald')" title="Emerald"></button>
+          <button class="swatch swatch-sky" onclick="setTheme('sky')" title="Sky Blue"></button>
+        </div>
+      </div>
+      <div class="settings-group">
+        <label>Font Style</label>
+        <select id="fontSelect" onchange="setFont(this.value)">
+          <option value="Orbitron">Orbitron (Digital)</option>
+          <option value="Space Mono">Space Mono</option>
+          <option value="Inter">Inter (Modern)</option>
+          <option value="Outfit">Outfit (Rounded)</option>
+          <option value="Raleway">Raleway (Elegant)</option>
+        </select>
+      </div>
+      <div class="settings-group">
+        <label>Clock Size: <span id="sizeLabel">100</span>%</label>
+        <input type="range" id="clockSizeRange" min="60" max="160" value="100" oninput="setClockSize(this.value)" />
+      </div>
+      <div class="settings-group">
+        <label>Time Format</label>
+        <div class="toggle-row">
+          <span>24-Hour</span>
+          <label class="switch">
+            <input type="checkbox" id="formatToggle" checked onchange="toggleFormat()" />
+            <span class="slider"></span>
+          </label>
+          <span>12-Hour (AM/PM)</span>
+        </div>
+      </div>
+      <div class="settings-group">
+        <label>Date Format</label>
+        <select id="dateFormatSelect" onchange="setDateFormat(this.value)">
+          <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+          <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+          <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content">
+
+    <!-- ====== CLOCK SECTION ====== -->
+    <section id="section-clock" class="section active">
+      <div class="clock-hero">
+        <div class="clock-display" id="clockDisplay">
+          <div class="time-digits" id="timeDigits">
+            <span class="digit-group" id="hoursEl">00</span>
+            <span class="time-sep blink">:</span>
+            <span class="digit-group" id="minutesEl">00</span>
+            <span class="time-sep blink">:</span>
+            <span class="digit-group" id="secondsEl">00</span>
+            <span class="ampm-badge" id="ampmEl"></span>
+          </div>
+          <div class="date-display" id="dateDisplay">
+            <span id="dayNameEl" class="day-name">Sunday</span>
+            <span class="date-sep">•</span>
+            <span id="dateEl" class="date-val">01/01/2024</span>
+            <span class="date-sep">•</span>
+            <span id="monthYearEl" class="month-year">January 2024</span>
+          </div>
+        </div>
+        <div class="clock-ring-wrap">
+          <svg class="clock-ring" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+            <circle id="secondRing" cx="100" cy="100" r="90" fill="none" stroke-width="8"
+              stroke-dasharray="565.5" stroke-dashoffset="565.5"
+              stroke-linecap="round" transform="rotate(-90 100 100)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== WORLD CLOCK SECTION ====== -->
+    <section id="section-world" class="section">
+      <div class="section-header">
+        <h2>🌍 World Clock</h2>
+        <p>Current time across major cities</p>
+      </div>
+      <div class="world-grid" id="worldGrid"></div>
+    </section>
+
+    <!-- ====== ALARM SECTION ====== -->
+    <section id="section-alarm" class="section">
+      <div class="section-header">
+        <h2>🔔 Alarms</h2>
+        <p>Set, manage and snooze your alarms</p>
+      </div>
+      <div class="alarm-form card">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Time</label>
+            <input type="time" id="alarmTime" />
+          </div>
+          <div class="form-group">
+            <label>Label</label>
+            <input type="text" id="alarmLabel" placeholder="Alarm label..." maxlength="30" />
+          </div>
+          <button class="btn-primary" onclick="addAlarm()">+ Add Alarm</button>
+        </div>
+      </div>
+      <div id="alarmList" class="alarm-list"></div>
+      <!-- Alarm Notification Modal -->
+      <div id="alarmModal" class="modal hidden">
+        <div class="modal-box alarm-modal-box">
+          <div class="alarm-ring-anim">🔔</div>
+          <h2 id="alarmModalTitle">Alarm!</h2>
+          <p id="alarmModalLabel"></p>
+          <div class="modal-actions">
+            <button class="btn-secondary" onclick="snoozeAlarm()">😴 Snooze (5 min)</button>
+            <button class="btn-primary" onclick="dismissAlarm()">✔ Dismiss</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== COUNTDOWN TIMER SECTION ====== -->
+    <section id="section-timer" class="section">
+      <div class="section-header">
+        <h2>⏲ Countdown Timer</h2>
+        <p>Set a countdown for any duration</p>
+      </div>
+      <div class="timer-card card">
+        <div class="timer-inputs">
+          <div class="timer-input-group">
+            <input type="number" id="timerHours" min="0" max="99" value="0" placeholder="HH" />
+            <label>Hours</label>
+          </div>
+          <span class="timer-sep">:</span>
+          <div class="timer-input-group">
+            <input type="number" id="timerMinutes" min="0" max="59" value="5" placeholder="MM" />
+            <label>Minutes</label>
+          </div>
+          <span class="timer-sep">:</span>
+          <div class="timer-input-group">
+            <input type="number" id="timerSeconds" min="0" max="59" value="0" placeholder="SS" />
+            <label>Seconds</label>
+          </div>
+        </div>
+        <div class="timer-display" id="timerDisplay">00:05:00</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="timerProgress"></div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn-primary" onclick="startTimer()" id="timerStartBtn">▶ Start</button>
+          <button class="btn-secondary" onclick="pauseTimer()" id="timerPauseBtn" disabled>⏸ Pause</button>
+          <button class="btn-secondary" onclick="resetTimer()">↺ Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== STOPWATCH SECTION ====== -->
+    <section id="section-stopwatch" class="section">
+      <div class="section-header">
+        <h2>⏱ Stopwatch</h2>
+        <p>Precision timing with lap recording</p>
+      </div>
+      <div class="stopwatch-card card">
+        <div class="stopwatch-display" id="swDisplay">00:00:00.000</div>
+        <div class="stopwatch-controls">
+          <button class="btn-primary" onclick="swStart()" id="swStartBtn">▶ Start</button>
+          <button class="btn-secondary" onclick="swPause()" id="swPauseBtn" disabled>⏸ Pause</button>
+          <button class="btn-secondary" onclick="swLap()" id="swLapBtn" disabled>🏁 Lap</button>
+          <button class="btn-secondary" onclick="swReset()">↺ Reset</button>
+        </div>
+        <div class="laps-container" id="lapsContainer"></div>
+      </div>
+    </section>
+
+    <!-- ====== SCHEDULE SECTION ====== -->
+    <section id="section-schedule" class="section">
+      <div class="section-header">
+        <h2>📅 Daily Schedule</h2>
+        <p>Plan your day with reminders</p>
+      </div>
+      <div class="schedule-form card">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Time</label>
+            <input type="time" id="scheduleTime" />
+          </div>
+          <div class="form-group flex-grow">
+            <label>Event</label>
+            <input type="text" id="scheduleEvent" placeholder="Add a reminder..." maxlength="60" />
+          </div>
+          <button class="btn-primary" onclick="addSchedule()">+ Add</button>
+        </div>
+      </div>
+      <div id="scheduleList" class="schedule-list"></div>
+    </section>
+
+    <!-- ====== WEATHER SECTION ====== -->
+    <section id="section-weather" class="section">
+      <div class="section-header">
+        <h2>🌤 Weather</h2>
+        <p>Live weather at your location</p>
+      </div>
+      <div class="weather-card card" id="weatherCard">
+        <div class="weather-loading" id="weatherLoading">
+          <div class="spinner"></div>
+          <p>Detecting your location...</p>
+        </div>
+        <div class="weather-content hidden" id="weatherContent">
+          <div class="weather-main">
+            <div class="weather-icon" id="weatherIcon">🌤</div>
+            <div class="weather-info">
+              <div class="weather-temp" id="weatherTemp">--°C</div>
+              <div class="weather-desc" id="weatherDesc">--</div>
+              <div class="weather-city" id="weatherCity">--</div>
+            </div>
+          </div>
+          <div class="weather-details">
+            <div class="weather-detail-item">
+              <span class="detail-icon">💧</span>
+              <span class="detail-label">Humidity</span>
+              <span class="detail-val" id="weatherHumidity">--%</span>
+            </div>
+            <div class="weather-detail-item">
+              <span class="detail-icon">💨</span>
+              <span class="detail-label">Wind</span>
+              <span class="detail-val" id="weatherWind">-- km/h</span>
+            </div>
+            <div class="weather-detail-item">
+              <span class="detail-icon">👁</span>
+              <span class="detail-label">Feels Like</span>
+              <span class="detail-val" id="weatherFeels">--°C</span>
+            </div>
+          </div>
+          <div class="temp-toggle-row">
+            <span>°C</span>
+            <label class="switch">
+              <input type="checkbox" id="tempToggle" onchange="toggleTemp()" />
+              <span class="slider"></span>
+            </label>
+            <span>°F</span>
+          </div>
+        </div>
+        <div class="weather-error hidden" id="weatherError">
+          <p>⚠️ Unable to load weather.<br/>Please allow location access.</p>
+          <button class="btn-secondary" onclick="loadWeather()">Retry</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-quote" id="footerQuote"></div>
+    <div class="footer-credit">
+      Crafted with ❤️ by <strong>Tanvir</strong>
+    </div>
+  </footer>
+
+  <!-- Audio context for alarm sound -->
+  <audio id="alarmAudio" loop></audio>
+
+  <script src="app.js"></script>
+</body>
+</html>
